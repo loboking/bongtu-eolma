@@ -103,7 +103,7 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
 <div class="seal" aria-hidden="true">祝</div>
 </div>
 <div class="result" id="result">
-<div class="big" id="big">5만~10만 원</div>
+<div class="big" id="big">10만 원</div>
 <div class="sub" id="mid"></div>
 </div>
 <ul class="why" id="why"></ul>
@@ -224,13 +224,13 @@ function calc(){
  $('attWrap').hidden=!wed;$('pplWrap').hidden=!wed||att===0;
  $('hanja').textContent=e.hz;$('reading').textContent=e.rd;
  $('env').classList.toggle('sad',e.sad);$('result').classList.toggle('sad',e.sad);
- const why=[];let src='',mid=null,bigTxt;
+ const why=[];let src='',mid=null,bigTxt,amt=null,rngTxt='';
  if(rel==='fam'){
   bigTxt='가족과 상의';
   why.push('가족·친척 사이는 집안마다 약속과 관례가 달라 범위를 드리지 않습니다.');
   why.push('부모님이나 형제와 먼저 맞춰 보세요. 가족이 함께 내는 경우도 많습니다.');
  }else{
-  const [lo,hi]=R[ev][rel];bigTxt=`${lo}만~${won(hi)}`;
+  const [lo,hi]=R[ev][rel];rngTxt=`${lo}만~${won(hi)}`;
   const survey=wed&&att===2&&ppl===1&&(rel==='cowork'||rel==='closework');
   why.push(survey?`${e.n}, ${REL[rel]} 사이에 혼자 가서 식사할 때 직장인 조사에서 가장 많이 나온 범위입니다.`:`${e.n}, ${REL[rel]} 사이라면 이 범위에서 정해 보세요. 통계가 아닌 참고값입니다.`);
   if(survey){mid=10;src=rel==='cowork'?'인크루트 2025년 5월 직장인 844명 조사(혼자 가서 식사 기준): 일로 엮인 동료 10만 원 60.1%, 5만 원 30.0%.':'인크루트 2025년 5월 직장인 844명 조사(혼자 가서 식사 기준): 사적으로 친한 동료 10만 원 59.7%, 20만 원 14.3%, 15만 원 12.7%.'}
@@ -238,10 +238,17 @@ function calc(){
   if(wed&&att>0&&ppl>1)why.push('함께 가는 사람이 있으면 그만큼 식대가 늘어난다는 점도 생각해 보세요.');
   if(pk<0)why.push('형편이 빠듯하면 범위의 아래쪽도 충분히 마음을 전하는 금액입니다.');
   if(pk>0)why.push('넉넉하다면 범위의 위쪽을 골라도 좋습니다.');
+  /* 범위 안에서 한 금액을 고른다: 가운데(동료 결혼식은 조사 최다 응답 10만 원)에서 시작해 참석·인원·형편만큼 한 칸씩 옮김 */
+  const a=ix(lo),b=ix(hi),anc=wed&&(rel==='cowork'||rel==='closework')?10:null;let i=anc?ix(anc):Math.round((a+b)/2);
+  if(wed&&att<2)i--;
+  if(wed&&att>0&&ppl>1)i++;
+  i+=pk;
+  i=Math.max(a,Math.min(b+(wed&&att>0&&ppl>1?1:0),i));
+  amt=T[i];bigTxt=won(amt);
  }
  $('big').textContent=bigTxt;
- $('mid').textContent=mid?`조사에서 가장 많은 답은 ${won(mid)}`:'';
- $('amtTag').textContent=mid?`${(mid*10000).toLocaleString('ko-KR')}원`:'';
+ $('mid').textContent=rngTxt?`참고 범위 ${rngTxt}`+(mid?` · 조사에서 가장 많은 답은 ${won(mid)}`:''):'';
+ $('amtTag').textContent=amt?`${(amt*10000).toLocaleString('ko-KR')}원`:'';
  $('src').textContent=src;
  const who=$('who').value.trim();
  const hits=who?L.filter(r=>r.name.trim()===who).sort((a,b)=>String(b.date).localeCompare(String(a.date))):[];
@@ -250,7 +257,7 @@ function calc(){
  }else $('whoHint').textContent='이름을 적으면 아래 장부에서 같은 이름의 기록을 찾아 보여 줍니다.';
  $('why').innerHTML=why.map(w=>`<li>${esc(w)}</li>`).join('');
  $('env').classList.add('bump');setTimeout(()=>$('env').classList.remove('bump'),220);
- cur={ev,mid,who,text:`봉투 얼마 · ${e.n} · ${REL[rel]} → ${bigTxt}`};
+ cur={ev,mid:amt,who,text:`봉투 얼마 · ${e.n} · ${REL[rel]} → ${bigTxt}`+(rngTxt?` (참고 범위 ${rngTxt})`:'')};
 }
 const flash=(id,t)=>{$(id).textContent=t;clearTimeout(flash[id]);flash[id]=setTimeout(()=>$(id).textContent='',4000)};
 async function copy(t,id){try{await navigator.clipboard.writeText(t);flash(id,'복사했습니다.')}catch(e){flash(id,'복사가 막혀 있습니다. 직접 선택해 복사해 주세요.')}}
