@@ -238,13 +238,13 @@ function calc(){
   if(wed&&att>0&&ppl>1)why.push('함께 가는 사람이 있으면 그만큼 식대가 늘어난다는 점도 생각해 보세요.');
   if(pk<0)why.push('형편이 빠듯하면 범위의 아래쪽도 충분히 마음을 전하는 금액입니다.');
   if(pk>0)why.push('넉넉하다면 범위의 위쪽을 골라도 좋습니다.');
-  /* 범위 안에서 한 금액을 고른다: 가운데(동료 결혼식은 조사 최다 응답 10만 원)에서 시작해 참석·인원·형편만큼 한 칸씩 옮김 */
-  const a=ix(lo),b=ix(hi),anc=wed&&(rel==='cowork'||rel==='closework')?10:null;let i=anc?ix(anc):Math.round((a+b)/2);
-  if(wed&&att<2)i--;
-  if(wed&&att>0&&ppl>1)i++;
-  i+=pk;
-  i=Math.max(a,Math.min(b+(wed&&att>0&&ppl>1?1:0),i));
+  /* 추천 금액: 가운데(동료 결혼식은 조사 최다 응답 10만 원)에서 시작해 참석·인원·형편만큼 금액 단계(T)를 한 칸씩 옮김. 참고 범위는 그대로 둔다 */
+  const a=ix(lo),b=ix(hi),anc=wed&&(rel==='cowork'||rel==='closework')?10:null;
+  const d=(wed&&att>0&&ppl>1?1:0)+(pk>0?1:0)-(wed&&att<2?1:0)-(pk<0?1:0);
+  const i=Math.max(0,Math.min(T.length-1,(anc?ix(anc):Math.round((a+b)/2))+d));
   amt=T[i];bigTxt=won(amt);
+  if(i>b)why.push('함께 가는 인원과 형편을 반영해 참고 범위보다 높게 잡았습니다.');
+  if(i<a)why.push('식사 여부와 형편을 반영해 참고 범위보다 낮게 잡았습니다.');
  }
  $('big').textContent=bigTxt;
  $('mid').textContent=rngTxt?`참고 범위 ${rngTxt}`+(mid?` · 조사에서 가장 많은 답은 ${won(mid)}`:''):'';
