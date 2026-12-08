@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>봉투 얼마</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="결혼식·장례식 봉투 금액의 참고 범위를 보고, 주고받은 경조사비를 내 브라우저에 기록하는 무료 도구">
+<style>
+/* VOICE everyday, occasion-aware: calm, respectful
+   IDEA the white money envelope you write before a wedding or funeral
+   PICTURE a large envelope, front written in brush-style hanja, amount on it, changing live
+   COLOUR pure white ground, ink near-black, seal red for celebrations, slate for condolence
+   TYPE system serif (Batang/AppleMyungjo) for envelope writing + system Korean sans, no external fonts
+   LAYOUT laptop: controls left, envelope right; phone: title, envelope, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16171a);--ink:light-dark(#18181b,#ececee);--mute:light-dark(#5b5d63,#a4a6ad);--line:light-dark(#dcdde1,#34363c);--panel:light-dark(#f5f5f6,#1f2024);--paper:light-dark(#fbfbf9,#f4f3ee);--paperInk:#1d1d1f;--red:light-dark(#c8102e,#ff5a6e);--seal:#c8102e;--slate:light-dark(#3e4a5c,#9fb0c8)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.08;letter-spacing:-.02em;margin:0 0 6px;font-weight:700}
+h2{font-size:24px;letter-spacing:-.01em;margin:0 0 12px}
+.lead{color:var(--mute);margin:0 0 22px;max-width:60ch}
+.tool{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.tool{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:start}.stage{position:sticky;top:16px;order:2}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+fieldset{border:0;margin:0 0 16px;padding:0}
+legend,.lab{font-weight:700;font-size:15px;margin-bottom:8px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips label{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:9px 14px;min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:15px;white-space:nowrap}
+.chips input:checked+span{font-weight:700}
+.chips label:has(input:checked){border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.chips label:has(input:focus-visible){outline:2px solid var(--red);outline-offset:2px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+input[type=text],input[type=number],input[type=date],select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.hint{font-size:14px;color:var(--mute);margin-top:6px}
+.hint b{color:var(--ink)}
+button{font:inherit;font-size:15px;min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;font-weight:500}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button:hover{opacity:.88}
+button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.stage{display:grid;gap:14px}
+.env{position:relative;aspect-ratio:1.9/1;background:var(--paper);color:var(--paperInk);border-radius:6px;box-shadow:0 1px 0 #0000000d,0 10px 24px -14px #00000055;border:1px solid #e3e2dc;overflow:hidden;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.env::before{content:"";position:absolute;right:0;top:0;bottom:0;width:22%;background:linear-gradient(90deg,#00000008,#0000);border-left:1px dashed #d6d4cc}
+.hanja{font-family:"Batang","AppleMyungjo","Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif;font-weight:800;writing-mode:vertical-rl;font-size:clamp(34px,6.4vw,62px);letter-spacing:.12em;line-height:1;grid-column:2;text-align:center}
+.reading{position:absolute;left:14px;bottom:12px;font-size:13px;color:#55565c}
+.amtTag{position:absolute;left:14px;top:12px;font-size:13px;color:#55565c}
+.seal{position:absolute;right:7%;bottom:14%;width:clamp(34px,6vw,52px);aspect-ratio:1;border:2.5px solid var(--seal);color:var(--seal);border-radius:6px;display:grid;place-items:center;font-family:"Batang","AppleMyungjo","Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif;font-weight:800;font-size:clamp(14px,2.4vw,20px);transform:rotate(-6deg);opacity:.85}
+.env.sad .seal{display:none}
+.result{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.big{font-size:clamp(34px,8vw,68px);font-weight:700;letter-spacing:-.03em;line-height:1.05;color:var(--red);word-break:keep-all}
+.sad~.result .big,.result.sad .big{color:var(--slate)}
+.range{color:var(--mute);font-size:15px;padding-bottom:6px}
+.why{margin:4px 0 0;padding-left:18px;font-size:15px}
+.why li{margin:3px 0}
+.sub{font-size:16px;color:var(--ink);padding-bottom:6px}
+.src{font-size:13px;color:var(--mute);margin-top:4px}
+.src a{color:inherit}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.note{font-size:14px;color:var(--mute)}
+.warn{background:var(--red);color:#fff;padding:10px 14px;border-radius:10px;font-size:15px;margin-bottom:12px}
+.flash{font-size:14px;color:var(--red);min-height:1.4em}
+.ledger{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.ledger{grid-template-columns:minmax(0,340px) minmax(0,1fr);align-items:start}}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-bottom:12px}
+.sum div{border-top:2px solid var(--ink);padding-top:6px}
+.sum b{display:block;font-size:24px;white-space:nowrap}
+.sum span{font-size:14px;color:var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:500}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.in{color:var(--slate);font-weight:700}
+.out{color:var(--red);font-weight:700}
+td .x{min-height:36px;padding:4px 10px;font-size:14px}
+.guide{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h3{margin:0 0 8px;font-size:17px}
+.card .hz{font-family:"Batang","AppleMyungjo","Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif;font-weight:800;font-size:26px;letter-spacing:.06em}
+.card p{margin:6px 0 0;font-size:15px}
+textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:600px){table{font-size:14px}th,td{padding:7px 4px}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:minmax(0,1fr) auto;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 4px}.stack td.n{text-align:right}}
+@media(prefers-reduced-motion:no-preference){.env{transition:transform .25s}.env.bump{transform:translateY(-3px)}}
+</style>
+
+</head>
+<body>
+<main>
+<section class="band"><div class="wrap">
+<h1>봉투 얼마</h1>
+<p class="lead">결혼식·장례식 봉투에 얼마를 넣을지 막막할 때 쓰는 도구입니다. 관계와 상황을 고르면 참고할 금액 범위를 보여 주고, 예전에 주고받은 기록을 함께 찾아 줍니다.</p>
+<div class="tool">
+<div class="stage" id="stage">
+<div class="env" id="env" aria-label="봉투 앞면 미리보기">
+<span class="amtTag" id="amtTag"></span>
+<div class="hanja" id="hanja">祝結婚</div>
+<span class="reading" id="reading">축결혼</span>
+<div class="seal" aria-hidden="true">祝</div>
+</div>
+<div class="result" id="result">
+<div class="big" id="big">5만~10만 원</div>
+<div class="sub" id="mid"></div>
+</div>
+<ul class="why" id="why"></ul>
+<div class="src" id="src"></div>
+<div class="actions">
+<button id="toLedger" type="button">장부에 적기</button>
+<button id="copyRes" class="ghost" type="button">결과 복사</button>
+</div>
+<div class="flash" id="flash" role="status"></div>
+</div>
+
+<form class="panel" id="calc">
+<fieldset><legend>어떤 자리인가요</legend><div class="chips">
+<label><input type="radio" name="ev" value="wed" checked><span>결혼식</span></label>
+<label><input type="radio" name="ev" value="fun"><span>장례식</span></label></div></fieldset>
+<fieldset><legend>나와 어떤 사이인가요</legend><div class="chips" id="relChips"></div></fieldset>
+<fieldset id="attWrap"><legend>직접 가시나요</legend><div class="chips">
+<label><input type="radio" name="att" value="2" checked><span>가서 식사까지</span></label>
+<label><input type="radio" name="att" value="1"><span>가지만 식사는 안 함</span></label>
+<label><input type="radio" name="att" value="0"><span>봉투만 전달</span></label></div></fieldset>
+<fieldset id="pplWrap"><legend>몇 명이 가나요</legend><div class="chips">
+<label><input type="radio" name="ppl" value="1" checked><span>혼자</span></label>
+<label><input type="radio" name="ppl" value="2"><span>둘 이상</span></label></div></fieldset>
+<fieldset><legend>요즘 형편</legend><div class="chips">
+<label><input type="radio" name="pocket" value="-1"><span>빠듯함</span></label>
+<label><input type="radio" name="pocket" value="0" checked><span>보통</span></label>
+<label><input type="radio" name="pocket" value="1"><span>넉넉함</span></label></div></fieldset>
+<label class="lab" for="who">상대 이름 (선택)</label><input type="text" id="who" placeholder="예: 김민수" autocomplete="off">
+<div class="hint" id="whoHint">이름을 적으면 아래 장부에서 같은 이름의 기록을 찾아 보여 줍니다.</div>
+</form>
+</div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+<h2>경조사 장부</h2>
+<p class="lead" style="margin-bottom:16px">기록은 지금 쓰는 브라우저에만 저장되고 어디로도 보내지 않습니다. 브라우저 기록을 지우거나 기기를 바꾸면 사라지니 가끔 아래 ‘장부 옮기기’로 보관하세요. 여럿이 같이 쓰는 컴퓨터라면 다른 사람이 볼 수 있습니다.</p>
+<div class="warn" id="saveWarn" hidden>이 브라우저는 저장을 막고 있습니다. 적은 기록은 새로고침하면 사라지니 ‘장부 옮기기’로 따로 보관하세요.</div>
+<div class="ledger">
+<form class="panel" id="addForm" style="background:var(--bg)">
+<div class="row2" style="margin-bottom:10px">
+<div><label class="lab" for="fDir">구분</label><select id="fDir"><option value="out">낸 돈</option><option value="in">받은 돈</option></select></div>
+<div><label class="lab" for="fDate">날짜</label><input type="date" id="fDate"></div>
+</div>
+<div class="row2" style="margin-bottom:10px">
+<div><label class="lab" for="fName">이름</label><input type="text" id="fName" maxlength="30"></div>
+<div><label class="lab" for="fAmt">금액 (만 원)</label><input type="number" id="fAmt" min="1" max="10000" step="1" inputmode="numeric"></div>
+</div>
+<div class="row2" style="margin-bottom:10px">
+<div><label class="lab" for="fEv">자리</label><select id="fEv"></select></div>
+<div><label class="lab" for="fMemo">메모</label><input type="text" id="fMemo" maxlength="40" placeholder="예: 부친상, 둘째 결혼"></div>
+</div>
+<div class="actions"><button type="submit">기록 추가</button></div>
+<div class="flash" id="addFlash" role="status"></div>
+</form>
+<div>
+<div class="sum" id="sum"></div>
+<input type="text" id="q" placeholder="이름으로 찾기" aria-label="이름으로 찾기" style="margin-bottom:8px">
+<div class="scroll"><table class="stack"><thead><tr><th>날짜</th><th>이름</th><th>자리</th><th>메모</th><th style="text-align:right">금액</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<details style="margin-top:14px"><summary style="cursor:pointer;min-height:44px;padding-block:10px">장부 옮기기 (다른 기기 · 엑셀)</summary>
+<p class="note">이름과 금액이 그대로 담기니 남에게 보내지 않도록 조심하세요.</p>
+<label class="lab" for="bak">백업 글 — 통째로 복사해 메모나 나에게 보내는 메일에 보관하세요</label>
+<textarea id="bak" readonly></textarea>
+<div class="actions" style="margin:8px 0 14px"><button type="button" class="ghost" id="copyBak">백업 글 복사</button></div>
+<label class="lab" for="restore">되살리기 — 보관해 둔 백업 글을 붙여 넣으세요</label>
+<textarea id="restore" placeholder="여기에 붙여 넣기"></textarea>
+<div class="actions" style="margin:8px 0 14px"><button type="button" class="ghost" id="doRestore">장부에 합치기</button></div>
+<label class="lab" for="csv">엑셀용 표 (CSV) — 엑셀에 붙여 보기 전용</label>
+<textarea id="csv" readonly></textarea>
+<div class="actions" style="margin-top:8px"><button type="button" class="ghost" id="copyCsv">엑셀용 표 복사</button><button type="button" class="ghost" id="wipe">장부 전체 지우기</button></div>
+<div class="flash" id="csvFlash" role="status"></div>
+</details>
+</div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>봉투 쓰는 법</h2>
+<p class="lead" style="margin-bottom:16px">앞면 가운데에 문구를 세로로 쓰고, 뒷면 왼쪽 아래에 이름을 세로로 씁니다. 직장 관계라면 이름 옆이나 위에 회사·부서를 작게 적어 두면 상대가 알아보기 쉽습니다. 한자가 어려우면 한글로 써도 됩니다.</p>
+<div class="guide" id="guide"></div>
+<p class="note" style="margin-top:16px">상대가 공무원·교직원·기자 등이고 업무로 얽혀 있다면 청탁금지법의 경조사비 규정이 적용될 수 있습니다. 적용 여부와 소속 기관 규정을 <a href="https://www.acrc.go.kr/" style="color:inherit">국민권익위원회</a>(www.acrc.go.kr) 안내로 확인하세요.</p>
+</div></section>
+
+<footer class="band"><div class="wrap">범위는 참고값이고 정답이 아닙니다. 직장 동료 결혼식은 <a href="https://info.incruit.com/pr/report_view_mobile.asp?newsno=437265" style="color:inherit">인크루트 2025년 조사</a>를 따랐고, 그 밖의 범위는 만든 사람이 정리한 경험치라 통계가 아닙니다. 지역·집안·관계에 따라 다르니 마음과 형편을 먼저 따르세요. 이 도구는 Claude와 함께 만들었습니다.</div></footer>
+</main>
+
+<script>
+{
+const T=[3,5,7,10,15,20,30,50,100];
+const EV={wed:{n:'결혼식',hz:'祝結婚',rd:'축결혼',sad:false},fun:{n:'장례식',hz:'賻儀',rd:'부의',sad:true},etc:{n:'그 밖의 자리',hz:'',rd:'',sad:false}};
+const REL={acq:'가끔 연락하는 지인',cowork:'일로 엮인 직장 동료',closework:'따로 만날 만큼 친한 동료',friend:'평소 만나는 친구',best:'가장 친한 친구',fam:'가족·친척'};
+/* [아래, 위] 만 원. 동료 결혼식만 조사 근거, 나머지는 경험치 */
+const R={wed:{acq:[5,10],cowork:[5,10],closework:[10,20],friend:[10,20],best:[10,30]},fun:{acq:[5,10],cowork:[5,10],closework:[5,10],friend:[10,20],best:[10,30]}};
+const GUIDE=[
+ {n:'결혼식',hz:'祝結婚',rd:'축결혼',more:'祝華婚 축화혼 · 祝聖婚 축성혼도 씁니다.'},
+ {n:'장례식',hz:'賻儀',rd:'부의',more:'謹弔 근조 · 弔儀 조의도 씁니다.'},
+ {n:'칠순·환갑 잔치',hz:'祝壽宴',rd:'축수연',more:'칠순은 祝古稀 축고희, 환갑은 祝還甲 축환갑이라고도 씁니다.'},
+ {n:'개업',hz:'祝開業',rd:'축개업',more:'祝發展 축발전이라고도 씁니다.'}];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=m=>m+'만 원';
+const ix=v=>{const i=T.indexOf(v);return i<0?T.findIndex(t=>t>=v):i};
+$('relChips').innerHTML=Object.entries(REL).map(([k,r])=>`<label><input type="radio" name="rel" value="${k}"${k==='cowork'?' checked':''}><span>${r}</span></label>`).join('');
+$('fEv').innerHTML=Object.entries(EV).map(([k,e])=>`<option value="${k}">${e.n}</option>`).join('');
+$('guide').innerHTML=GUIDE.map(g=>`<div class="card"><h3>${g.n}</h3><div class="hz">${g.hz}</div><p>${g.rd}</p><p class="note">${g.more}</p></div>`).join('');
+
+const KEY='bongtu-ledger-v1';
+let L=[],canSave=true;
+let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){canSave=false}
+try{const v=raw?JSON.parse(raw):[];L=Array.isArray(v)?v.filter(r=>r&&r.name&&r.amt>0):[]}catch(e){L=[];try{localStorage.setItem(KEY+'-broken',raw)}catch(_){}}
+const save=()=>{let ok=true;try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){ok=false;canSave=false}$('saveWarn').hidden=canSave;return ok};
+const val=n=>(document.querySelector(`input[name=${n}]:checked`)||{}).value;
+const ym=d=>String(d).slice(0,7).replace('-','.');
+let cur=null;
+
+function calc(){
+ const ev=val('ev'),rel=val('rel'),att=+val('att'),ppl=+val('ppl'),pk=+val('pocket');
+ const e=EV[ev];const wed=ev==='wed';
+ $('attWrap').hidden=!wed;$('pplWrap').hidden=!wed||att===0;
+ $('hanja').textContent=e.hz;$('reading').textContent=e.rd;
+ $('env').classList.toggle('sad',e.sad);$('result').classList.toggle('sad',e.sad);
+ const why=[];let src='',mid=null,bigTxt;
+ if(rel==='fam'){
+  bigTxt='가족과 상의';
+  why.push('가족·친척 사이는 집안마다 약속과 관례가 달라 범위를 드리지 않습니다.');
+  why.push('부모님이나 형제와 먼저 맞춰 보세요. 가족이 함께 내는 경우도 많습니다.');
+ }else{
+  const [lo,hi]=R[ev][rel];bigTxt=`${lo}만~${won(hi)}`;
+  const survey=wed&&att===2&&ppl===1&&(rel==='cowork'||rel==='closework');
+  why.push(survey?`${e.n}, ${REL[rel]} 사이에 혼자 가서 식사할 때 직장인 조사에서 가장 많이 나온 범위입니다.`:`${e.n}, ${REL[rel]} 사이라면 이 범위에서 정해 보세요. 통계가 아닌 참고값입니다.`);
+  if(survey){mid=10;src=rel==='cowork'?'인크루트 2025년 5월 직장인 844명 조사(혼자 가서 식사 기준): 일로 엮인 동료 10만 원 60.1%, 5만 원 30.0%.':'인크루트 2025년 5월 직장인 844명 조사(혼자 가서 식사 기준): 사적으로 친한 동료 10만 원 59.7%, 20만 원 14.3%, 15만 원 12.7%.'}
+  if(wed&&att<2)why.push('식사를 하지 않거나 봉투만 보낸다면 범위의 아래쪽을 생각해 볼 수 있습니다.');
+  if(wed&&att>0&&ppl>1)why.push('함께 가는 사람이 있으면 그만큼 식대가 늘어난다는 점도 생각해 보세요.');
+  if(pk<0)why.push('형편이 빠듯하면 범위의 아래쪽도 충분히 마음을 전하는 금액입니다.');
+  if(pk>0)why.push('넉넉하다면 범위의 위쪽을 골라도 좋습니다.');
+ }
+ $('big').textContent=bigTxt;
+ $('mid').textContent=mid?`조사에서 가장 많은 답은 ${won(mid)}`:'';
+ $('amtTag').textContent=mid?`${(mid*10000).toLocaleString('ko-KR')}원`:'';
+ $('src').textContent=src;
+ const who=$('who').value.trim();
+ const hits=who?L.filter(r=>r.name.trim()===who).sort((a,b)=>String(b.date).localeCompare(String(a.date))):[];
+ if(who){
+  $('whoHint').innerHTML=hits.length?`장부에 같은 이름 기록 ${hits.length}건 (같은 사람인지 확인하세요): `+hits.slice(0,3).map(r=>`<b>${esc(ym(r.date))} ${esc(EV[r.ev]?.n||'')}</b> ${r.dir==='in'?'받음':'냄'} <b>${esc(won(r.amt))}</b>${r.memo?' ('+esc(r.memo)+')':''}`).join(' · ')+(hits.length>3?` 외 ${hits.length-3}건`:''):'장부에 이 이름의 기록이 없습니다.';
+ }else $('whoHint').textContent='이름을 적으면 아래 장부에서 같은 이름의 기록을 찾아 보여 줍니다.';
+ $('why').innerHTML=why.map(w=>`<li>${esc(w)}</li>`).join('');
+ $('env').classList.add('bump');setTimeout(()=>$('env').classList.remove('bump'),220);
+ cur={ev,mid,who,text:`봉투 얼마 · ${e.n} · ${REL[rel]} → ${bigTxt}`};
+}
+const flash=(id,t)=>{$(id).textContent=t;clearTimeout(flash[id]);flash[id]=setTimeout(()=>$(id).textContent='',4000)};
+async function copy(t,id){try{await navigator.clipboard.writeText(t);flash(id,'복사했습니다.')}catch(e){flash(id,'복사가 막혀 있습니다. 직접 선택해 복사해 주세요.')}}
+const cell=c=>{let s=String(c??'').replace(/[\r\n\t]+/g,' ');if(/^[\s\u0000-\u001f]*[=+\-@]/.test(s)||/^[\s]/.test(s))s="'"+s;return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+
+function render(){
+ const q=$('q').value.trim();
+ const rows=L.filter(r=>!q||r.name.includes(q)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ $('rows').innerHTML=rows.length?rows.map(r=>`<tr><td>${esc(String(r.date).replace(/-/g,'.'))}</td><td><b>${esc(r.name)}</b></td><td>${esc(EV[r.ev]?.n||'')}</td><td>${esc(r.memo||'')}</td><td class="n ${r.dir==='in'?'in':'out'}">${r.dir==='in'?'받음':'냄'} ${esc(r.amt)}만</td><td><button type="button" class="ghost x" data-del="${esc(r.id)}" aria-label="${esc(r.name)} 기록 삭제">삭제</button></td></tr>`).join(''):`<tr><td colspan="6" class="note">${q?'찾는 이름이 없습니다.':'아직 기록이 없습니다. 위 계산 결과를 ‘장부에 기록’하거나 직접 추가해 보세요.'}</td></tr>`;
+ const sum=(f)=>L.filter(f).reduce((a,r)=>a+(+r.amt||0),0);
+ const yr=String(new Date().getFullYear());
+ $('sum').innerHTML=`<div><b>${won(sum(r=>r.dir!=='in'))}</b><span>지금까지 낸 돈</span></div><div><b>${won(sum(r=>r.dir==='in'))}</b><span>지금까지 받은 돈</span></div><div><b>${won(sum(r=>r.dir!=='in'&&String(r.date).startsWith(yr)))}</b><span>올해 낸 돈</span></div>`;
+ $('bak').value=L.length?'BONGTU1'+JSON.stringify(L.map(({id,dir,date,name,ev,amt,memo})=>({id,dir,date,name,ev,amt,memo}))):'';
+ $('csv').value=['구분,날짜,이름,자리,금액(만원),메모',...L.map(r=>[r.dir==='in'?'받음':'냄',r.date,r.name,EV[r.ev]?.n||'',r.amt,r.memo||''].map(cell).join(','))].join('\n');
+}
+function add(r){L.push({id:'r'+Date.now()+Math.random().toString(36).slice(2,6),...r});const ok=save();render();calc();return ok}
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+
+$('calc').addEventListener('change',calc);
+$('who').addEventListener('input',calc);
+$('calc').addEventListener('submit',e=>e.preventDefault());
+$('copyRes').onclick=()=>cur&&copy(cur.text,'flash');
+$('toLedger').onclick=()=>{if(!cur)return;$('fDir').value='out';$('fEv').value=cur.ev;$('fDate').value=today();$('fName').value=cur.who;$('fAmt').value=cur.mid||'';document.querySelector('#addForm').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>(cur.who?$('fAmt'):$('fName')).focus({preventScroll:true}),400);flash('addFlash','실제로 낸 날짜와 금액을 확인하고 ‘기록 추가’를 누르세요.')};
+$('fDate').value=today();
+$('addForm').addEventListener('submit',e=>{e.preventDefault();const name=$('fName').value.trim(),amt=Math.round(+$('fAmt').value);if(!name||!(amt>0)){flash('addFlash','이름과 금액을 적어 주세요.');return}const ok=add({dir:$('fDir').value,date:$('fDate').value||today(),name,ev:$('fEv').value,amt,memo:$('fMemo').value.trim()});$('fName').value='';$('fAmt').value='';$('fMemo').value='';flash('addFlash',ok?`${name} 기록을 추가했습니다.`:'추가했지만 저장되지 않았습니다. 새로고침하면 사라집니다.')});
+const arm=(b,label,fn)=>{if(b.dataset.armed){fn()}else{b.dataset.armed=1;const t=b.textContent;b.textContent=label;setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=t}},3000)}};
+$('rows').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;arm(b,'한 번 더',()=>{L=L.filter(r=>r.id!==b.dataset.del);const ok=save();render();calc();if(!ok)flash('addFlash','지웠지만 저장되지 않아 새로고침하면 다시 나타납니다.')})});
+$('wipe').onclick=e=>arm(e.currentTarget,'정말 지우려면 한 번 더',()=>{L=[];const ok=save();render();calc();flash('csvFlash',ok?'장부를 모두 지웠습니다.':'화면에서는 지웠지만 저장되지 않았습니다.')});
+$('q').addEventListener('input',render);
+$('copyCsv').onclick=()=>copy($('csv').value,'csvFlash');
+$('copyBak').onclick=()=>$('bak').value?copy($('bak').value,'csvFlash'):flash('csvFlash','아직 기록이 없습니다.');
+$('doRestore').onclick=()=>{const t=$('restore').value.trim();if(!t.startsWith('BONGTU1')){flash('csvFlash','봉투 얼마 백업 글이 아닙니다. 백업 글 전체를 붙여 넣어 주세요.');return}
+ let arr;try{arr=JSON.parse(t.slice(7))}catch(e){flash('csvFlash','백업 글이 잘렸거나 바뀌었습니다. 처음부터 끝까지 다시 복사해 주세요.');return}
+ if(!Array.isArray(arr)){flash('csvFlash','백업 글 형식이 맞지 않습니다.');return}
+ let n=0,same=0,bad=0;
+ for(const r of arr){if(!r||typeof r.name!=='string'||!r.name.trim()||!(+r.amt>0)||!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||!['in','out'].includes(r.dir)||!EV[r.ev]){bad++;continue}
+  if(L.some(x=>x.id===r.id)){same++;continue}
+  L.push({id:String(r.id||('r'+Date.now()+n)),dir:r.dir,date:r.date,name:r.name.trim().slice(0,30),ev:r.ev,amt:Math.round(+r.amt),memo:String(r.memo||'').slice(0,40)});n++}
+ const ok=save();render();calc();$('restore').value='';
+ flash('csvFlash',`${n}건을 합쳤습니다.`+(same?` 이미 있는 ${same}건은 그대로 둠.`:'')+(bad?` 읽을 수 없는 ${bad}건은 건너뜀.`:'')+(ok?'':' 단, 저장되지 않았습니다.'))};
+$('saveWarn').hidden=canSave;
+render();calc();
+}
+</script>
+</body>
+</html>
